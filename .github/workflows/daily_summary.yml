@@ -35,6 +35,7 @@ jobs:
           ZAI_MODEL: ${{ secrets.ZAI_MODEL || 'glm-5.1' }}
           ZAI_BASE_URL: ${{ secrets.ZAI_BASE_URL || 'https://api.z.ai/api/coding/paas/v4/' }}
           DEFAULT_CHANNEL: '@KudasaiJP'
+          PYTHONUNBUFFERED: '1' # 出力をリアルタイムで表示させる
         run: |
           # 12時間分を要約し、自分宛に通知を送信
           python telegram_summary.py --channel $DEFAULT_CHANNEL --hours 12 --notify
