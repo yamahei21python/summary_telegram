@@ -1,0 +1,40 @@
+name: 12-Hour Crypto Investment Analysis
+
+on:
+  schedule:
+    # 日本時間 08:00 (UTC 23:00) と 20:00 (UTC 11:00) に実行
+    - cron: '0 23,11 * * *'
+  workflow_dispatch: # 手動実行用ボタンも作成
+
+jobs:
+  summarize:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.10'
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+
+      - name: Run summary script
+        env:
+          # GitHub Secrets から環境変数を読み込む
+          TELEGRAM_API_ID: ${{ secrets.TELEGRAM_API_ID }}
+          TELEGRAM_API_HASH: ${{ secrets.TELEGRAM_API_HASH }}
+          TELEGRAM_STRING_SESSION: ${{ secrets.TELEGRAM_STRING_SESSION }}
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          ZAI_API_KEY: ${{ secrets.ZAI_API_KEY }}
+          AI_PROVIDER: ${{ secrets.AI_PROVIDER || 'GLM' }}
+          ZAI_MODEL: ${{ secrets.ZAI_MODEL || 'glm-5.1' }}
+          ZAI_BASE_URL: ${{ secrets.ZAI_BASE_URL || 'https://api.z.ai/api/coding/paas/v4/' }}
+          DEFAULT_CHANNEL: '@KudasaiJP'
+        run: |
+          # 12時間分を要約し、自分宛に通知を送信
+          python telegram_summary.py --channel $DEFAULT_CHANNEL --hours 12 --notify
